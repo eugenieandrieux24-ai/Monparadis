@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✨ Le petit univers d’Eugénie</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --text-main: #512b3b;
+      --text-soft: #75475b;
+      --glass-bg: rgba(255, 255, 255, 0.76);
+      --glass-card-inner: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.92);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Nunito', sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(135deg, #f8dce5 0%, #f4c6d5 32%, #e9b7c8 62%, #d9b2c4 84%, #f7e8df 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-title {
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    #stars-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-star {
+      position: absolute;
+      transform-origin: center;
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.75));
+      animation: starFloatTwinkle var(--dur, 5s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes starFloatTwinkle {
+      0%, 100% {
+        transform: translateY(0px) rotate(var(--rot, 0deg)) scale(1);
+        opacity: var(--op-min, 0.7);
+      }
+      50% {
+        transform: translateY(-10px) rotate(calc(var(--rot, 0deg) + 18deg)) scale(1.18);
+        opacity: 1;
+      }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2px solid var(--glass-border);
+      box-shadow: 0 12px 32px rgba(110, 57, 78, 0.15), 0 2px 8px rgba(255, 255, 255, 0.45) inset;
+      border-radius: 1.5rem;
+    }
+
+    .glass-subcard {
+      background: var(--glass-card-inner);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 6px 18px rgba(110, 57, 78, 0.08);
+      border-radius: 1.25rem;
+    }
+
+    .glass-pill {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #fde68a;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.22);
+      border-radius: 9999px;
+    }
+
+    .tab-btn {
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      color: var(--text-soft);
+    }
+    .tab-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.9);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #7c3aed 0%, #c026d3 55%, #ec4899 100%);
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.38);
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, #a855f7 0%, #ec4899 50%, #facc15 100%);
+      box-shadow: 0 0 12px rgba(236, 72, 153, 0.45);
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-soft {
+      animation: floatSoft 3.4s ease-in-out infinite;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up {
+      animation: fadeUp 0.35s ease;
+    }
+
+    .polaroid-frame {
+      background: #ffffff;
+      border: 2px solid #f3e8ff;
+      box-shadow: 0 10px 22px rgba(109, 40, 217, 0.14);
+    }
+
+    .sparkle-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      font-size: 1.35rem;
+      animation: burstFly 0.9s ease-out forwards;
+    }
+    @keyframes burstFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.45) rotate(35deg); }
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      width: min(92vw, 420px);
+      pointer-events: none;
+    }
+    .toast-item {
+      background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 12px 28px rgba(76, 29, 149, 0.35);
+      animation: fadeUp 0.28s ease;
+    }
+
+
+    /* NOUVELLE IDENTITÉ VISUELLE — carnet éditorial / magazine lifestyle */
+    :root {
+      --text-main: #38252b;
+      --text-soft: #76565d;
+      --glass-bg: #fffaf5;
+      --glass-card-inner: #fffdf9;
+      --glass-border: #eadbd2;
+    }
+    html, body {
+      font-family: 'DM Sans', sans-serif !important;
+      color: #38252b !important;
+      background: #f3ece4 !important;
+      background-image: radial-gradient(ellipse at 12% 8%, rgba(201,144,139,.18), transparent 34%), radial-gradient(ellipse at 92% 38%, rgba(180,137,111,.12), transparent 32%), linear-gradient(135deg,#f6efe8,#eee3dc 58%,#f7f0e9) !important;
+      background-attachment: fixed !important;
+    }
+    h1,h2,h3,.font-title { font-family:'Playfair Display', Georgia, serif !important; letter-spacing:-.025em; }
+    #stars-bg { opacity:.12; filter: sepia(1); }
+    .app-shell { max-width: 1080px !important; padding-top: 30px !important; }
+    .glass-card {
+      background: rgba(255,250,245,.94) !important;
+      border: 1px solid #e8d8ce !important;
+      border-radius: 22px !important;
+      box-shadow: 0 14px 35px rgba(76,45,43,.07), 0 2px 5px rgba(76,45,43,.035) !important;
+      backdrop-filter: blur(8px) !important;
+    }
+    .glass-subcard {
+      background:#fffdf9 !important; border:1px solid #eddfd6 !important;
+      border-radius:17px !important; box-shadow:0 5px 16px rgba(76,45,43,.045) !important;
+    }
+    .glass-pill {
+      background:#f0e1d8 !important; border:1px solid #dec5bb !important;
+      box-shadow:none !important; border-radius:15px !important;
+    }
+    header.glass-card {
+      position:relative; overflow:hidden; padding:30px !important;
+      background:linear-gradient(112deg,#4a2933 0%,#633b43 58%,#80545a 100%) !important;
+      border:0 !important; color:#fff9f3 !important;
+      box-shadow:0 18px 42px rgba(69,38,44,.18) !important;
+    }
+    header.glass-card:after {
+      content:'✳'; position:absolute; right:24px; top:-35px; font-size:190px;
+      line-height:1; color:rgba(255,239,222,.07); pointer-events:none;
+    }
+    header.glass-card h1 { color:#fff8f1 !important; font-size:clamp(2rem,4vw,3rem) !important; line-height:1.08; }
+    header.glass-card p { color:#f1deda !important; font-weight:400 !important; }
+    header.glass-card .bg-purple-100\/90 { background:rgba(255,241,226,.13) !important; color:#f8dfd1 !important; border-color:rgba(255,255,255,.2) !important; }
+    header.glass-card .text-purple-950, header.glass-card .text-purple-900,
+    header.glass-card .text-purple-800\/85, header.glass-card .text-purple-700,
+    header.glass-card .text-fuchsia-700 { color:#fff5ed !important; }
+    header.glass-card .glass-pill { background:#f1dfd2 !important; border-color:#f1dfd2 !important; }
+    header.glass-card .glass-pill .text-amber-700 { color:#80534d !important; }
+    header.glass-card .glass-pill #points-display { color:#4a2933 !important; }
+    header.glass-card .border-t { border-color:rgba(255,255,255,.22) !important; }
+    header.glass-card .bg-purple-100\/90 + h1 { margin-top:5px; }
+    #open-note-header-btn { background:#d7a99e !important; color:#4a2933 !important; border:1px solid rgba(255,255,255,.35) !important; box-shadow:none !important; }
+    .tab-btn {
+      border-radius:15px !important; border:1px solid #e6d5ca !important;
+      background:#fffaf5 !important; color:#76565d !important; box-shadow:0 4px 12px rgba(76,45,43,.04) !important;
+      letter-spacing:.015em; min-height:54px;
+    }
+    .tab-btn:hover { background:#f2e4dc !important; transform:translateY(-2px); }
+    .tab-btn.active {
+      background:#633b43 !important; color:#fff8f1 !important; border-color:#633b43 !important;
+      box-shadow:0 7px 18px rgba(99,59,67,.2) !important;
+    }
+    .progress-fill { background:linear-gradient(90deg,#9b625f,#c68e7e,#dfb69b) !important; box-shadow:none !important; }
+    .bg-purple-100\/90 { background:#eee2dc !important; }
+    .text-purple-950,.text-purple-900 { color:#4a2933 !important; }
+    .text-purple-800,.text-purple-800\/85,.text-purple-700 { color:#76565d !important; }
+    .text-fuchsia-700,.text-pink-700 { color:#9b625f !important; }
+    .border-purple-200,.border-purple-200\/80 { border-color:#e5d4cb !important; }
+    .polaroid-frame { background:#fffdf9 !important; border:1px solid #e6d5ca !important; box-shadow:0 8px 20px rgba(76,45,43,.10) !important; }
+    button:not(.tab-btn) { transition:transform .18s ease,filter .18s ease,box-shadow .18s ease; }
+    button:not(.tab-btn):hover { filter:saturate(.88); }
+    input,select,textarea { border-color:#dfcbc0 !important; border-radius:12px !important; background:#fffdf9 !important; color:#38252b !important; }
+    #toast-container .toast-item { background:#633b43 !important; border:1px solid #d6b8aa !important; box-shadow:0 10px 28px rgba(69,38,44,.2) !important; }
+    @media (max-width:640px) {
+      .app-shell { padding-left:14px !important; padding-right:14px !important; padding-top:14px !important; }
+      header.glass-card { padding:22px !important; }
+      .tab-btn { min-height:58px; }
+    }
+
+    /* Refonte de composition : journal personnel / revue culturelle */
+    body { background:#eee5dc !important; }
+    .app-shell { max-width:1240px !important; padding:34px 30px 90px !important; }
+    header.glass-card { min-height:270px; display:flex; flex-direction:column; justify-content:space-between; padding:42px 46px !important; border-radius:4px 34px 4px 34px !important; }
+    header.glass-card:before { content:'ÉDITION PERSONNELLE  •  2026'; display:block; font-size:10px; letter-spacing:.28em; font-weight:800; color:#e7c9bd; margin-bottom:22px; }
+    header.glass-card:after { content:'E'; font-family:'Playfair Display',serif; font-style:italic; font-size:300px; right:40px; top:-70px; color:rgba(255,244,232,.08); }
+    header.glass-card h1 { font-size:clamp(2.5rem,5vw,4.2rem) !important; max-width:720px; letter-spacing:-.055em !important; }
+    header.glass-card p { max-width:520px; font-size:15px !important; line-height:1.8; }
+    header.glass-card .inline-flex.rounded-full { background:transparent !important; border:1px solid rgba(255,245,236,.35) !important; color:#f2dcd1 !important; letter-spacing:.22em !important; font-size:9px !important; }
+    nav[aria-label] { display:flex !important; gap:10px !important; margin:0 auto 34px !important; padding:0 0 16px; border-bottom:1px solid #d8c8bd; }
+    .tab-btn { flex:1; min-height:62px !important; justify-content:flex-start !important; padding:0 22px !important; border-radius:3px 18px 3px 18px !important; text-transform:uppercase; font-size:10px !important; letter-spacing:.12em !important; }
+    .tab-btn span:first-child { font-size:18px; }
+    .tab-btn.active { background:#633b43 !important; }
+    .tab-panel { animation:fadeUp .4s ease; }
+    .glass-card:not(header.glass-card) { border-radius:4px 24px 4px 24px !important; padding:27px !important; }
+    .glass-subcard { border-radius:4px 17px 4px 17px !important; padding:17px !important; }
+    .tab-panel h2,.tab-panel h3 { letter-spacing:-.035em; }
+    .tab-panel h2 { font-size:clamp(1.35rem,2.4vw,1.8rem) !important; }
+    #tab-shop > div { margin-bottom:28px; }
+    #tab-shop [id^="shop-"] { gap:16px !important; }
+    #tab-shop [id^="shop-"] > .glass-subcard { position:relative; min-height:190px; overflow:hidden; background:#fffaf5 !important; transition:transform .25s ease, box-shadow .25s ease; }
+    #tab-shop [id^="shop-"] > .glass-subcard:hover { transform:translateY(-5px); box-shadow:0 16px 30px rgba(76,45,43,.12) !important; }
+    #tab-shop [id^="shop-"] > .glass-subcard img { transition:transform .35s ease; }
+    #tab-shop [id^="shop-"] > .glass-subcard:hover img { transform:scale(1.05); }
+    #tab-shop [id^="shop-"] > .glass-subcard h3 { font-family:'Playfair Display',serif !important; font-size:15px !important; line-height:1.25; }
+    #tab-shop [id^="shop-"] > .glass-subcard button { border-radius:3px 12px 3px 12px !important; letter-spacing:.06em; text-transform:uppercase; font-size:9px !important; }
+    #tab-shop .glass-subcard > div:first-child > div:first-child { border-radius:3px 14px 3px 14px !important; background:#efe2d9 !important; border-color:#e3d1c5 !important; }
+    .progress-fill { background:linear-gradient(90deg,#633b43,#b47b75,#dfb99e) !important; }
+    .glass-pill { border-radius:3px 15px 3px 15px !important; }
+    .polaroid-frame { transform:rotate(-1deg); border:9px solid #fffaf5 !important; border-bottom-width:25px !important; }
+    button:not(.tab-btn) { border-radius:4px 13px 4px 13px; }
+    @media(max-width:700px) {
+      .app-shell { padding:14px 13px 70px !important; }
+      header.glass-card { min-height:unset; padding:27px 22px !important; }
+      header.glass-card:after { font-size:180px; right:8px; top:-20px; }
+      nav[aria-label] { gap:6px !important; }
+      .tab-btn { padding:10px 8px !important; min-height:58px !important; justify-content:center !important; font-size:9px !important; letter-spacing:.03em !important; }
+      .glass-card:not(header.glass-card) { padding:19px !important; }
+      #tab-shop [id^="shop-"] { grid-template-columns:1fr !important; }
+    }
+
+
+    /* Fond illustré : papier texturé, motifs floraux et touches de rose poudré */
+    body {
+      background-color: #eadfd7 !important;
+      background-image:
+        radial-gradient(circle at 8% 12%, rgba(255,255,255,.82) 0 2px, transparent 3px),
+        radial-gradient(circle at 88% 20%, rgba(173,112,119,.15) 0 1.5px, transparent 3px),
+        radial-gradient(ellipse at 18% 22%, rgba(211,157,153,.28), transparent 28%),
+        radial-gradient(ellipse at 84% 72%, rgba(174,130,120,.20), transparent 30%),
+        radial-gradient(ellipse at 52% 102%, rgba(255,248,238,.92), transparent 42%),
+        repeating-linear-gradient(45deg, rgba(117,78,73,.025) 0 1px, transparent 1px 7px),
+        linear-gradient(135deg,#f5ece5 0%,#e9d9d2 48%,#f2e7dc 100%) !important;
+      background-attachment: fixed !important;
+    }
+    body:before, body:after {
+      content: '✿'; position: fixed; z-index: 0; pointer-events: none;
+      color: rgba(139,83,91,.12); font-family: Georgia,serif; line-height:1;
+    }
+    body:before { top: 7vh; left: 2vw; font-size: clamp(90px,15vw,220px); transform: rotate(-18deg); }
+    body:after { right: 2vw; bottom: 4vh; font-size: clamp(110px,18vw,260px); transform: rotate(16deg); }
+    #stars-bg { opacity:.20 !important; }
+    .app-shell { position:relative; z-index:1; }
+    .glass-card:not(header.glass-card) { background:rgba(255,251,247,.88) !important; }
+    #tab-shop [id^="shop-"] > .glass-subcard { background:rgba(255,253,249,.94) !important; }
+    #tab-shop [id^="shop-"] > .glass-subcard:after {
+      content:'✧'; position:absolute; right:13px; top:8px; color:#c69a91; font-size:22px; opacity:.72; pointer-events:none;
+    }
+    header.glass-card { outline:1px solid rgba(255,255,255,.5); outline-offset:5px; }
+    .tab-btn { backdrop-filter:blur(8px); }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+
+  </style>
+</head>
+<body>
+  <div id="stars-bg" aria-hidden="true"></div>
+
+  <div class="app-shell max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8 pb-20">
+    <!-- HEADER -->
+    <header class="glass-card p-5 sm:p-6 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100/90 text-purple-700 text-xs font-extrabold uppercase tracking-wider mb-2 border border-purple-200">
+            <span>⭐</span>
+            <span>Univers livresque &amp; pop culture</span>
+            <span>🐒</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-purple-950 flex items-center gap-2">
+            <span>Le petit univers d’Eugénie</span>
+            <span class="float-soft inline-block">🌟</span>
+          </h1>
+          <p class="text-sm text-purple-800/85 mt-1 font-semibold">
+            Coche tes petites victoires, gagne des points et débloque les récompenses qui te font plaisir. 💗
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 self-start sm:self-center">
+          <div class="glass-pill px-4 py-2 flex items-center gap-2.5">
+            <span class="text-2xl">⭐</span>
+            <div class="leading-tight">
+              <div class="text-[11px] uppercase tracking-wider font-extrabold text-amber-700">Solde</div>
+              <div id="points-display" class="text-xl font-extrabold text-purple-900">0 pts</div>
+            </div>
+          </div>
+          <button
+            id="open-note-header-btn"
+            class="p-3 rounded-2xl bg-gradient-to-br from-pink-400 to-purple-500 hover:brightness-105 text-white border-2 border-white shadow-md transition text-xl"
+            title="Lire un petit mot"
+          >
+            💌
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-purple-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-2">
+          <span class="font-bold text-purple-900">
+            Prochain objectif : <span id="level-name" class="text-fuchsia-700">découverte</span>
+          </span>
+          <span id="level-progress-text" class="font-extrabold text-purple-700">0%</span>
+        </div>
+        <div class="w-full h-3.5 rounded-full bg-purple-100/90 border border-white overflow-hidden shadow-inner">
+          <div id="level-progress-bar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav class="grid grid-cols-3 gap-2 sm:gap-3 mb-6" aria-label="Navigation principale">
+      <button data-tab="habits" class="tab-btn active glass-card px-2 sm:px-4 py-3 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 sm:gap-2">
+        <span>⭐</span>
+        <span class="truncate">Habitudes de star</span>
+      </button>
+      <button data-tab="shop" class="tab-btn glass-card px-2 sm:px-4 py-3 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 sm:gap-2">
+        <span>🛍️</span>
+        <span class="truncate">Boutique</span>
+      </button>
+      <button data-tab="safeplace" class="tab-btn glass-card px-2 sm:px-4 py-3 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 sm:gap-2">
+        <span>💜</span>
+        <span class="truncate">Mon cocon</span>
+      </button>
+    </nav>
+
+    <!-- ONGLET 1 : HABITUDES -->
+    <section id="tab-habits" class="tab-panel fade-up space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="glass-card p-5">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h2 class="text-lg sm:text-xl font-bold text-purple-950 flex items-center gap-2">
+              <span>Habitudes du jour</span>
+              <span>☀️</span>
+            </h2>
+            <button id="reset-daily-btn" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 border border-purple-200 text-purple-800 transition">
+              Nouveau jour
+            </button>
+          </div>
+          <div id="daily-habits-list" class="space-y-3"></div>
+        </div>
+
+        <div class="glass-card p-5">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h2 class="text-lg sm:text-xl font-bold text-purple-950 flex items-center gap-2">
+              <span>Habitudes de la semaine</span>
+              <span>🌟</span>
+            </h2>
+            <button id="reset-weekly-btn" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-pink-100 hover:bg-pink-200 border border-pink-200 text-pink-800 transition">
+              Nouvelle semaine
+            </button>
+          </div>
+          <div id="weekly-habits-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <div class="glass-card p-5">
+        <h3 class="text-base sm:text-lg font-bold text-purple-950 mb-3 flex items-center gap-2">
+          <span>Ajouter une habitude</span>
+          <span>✨</span>
+        </h3>
+        <form id="add-habit-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <input id="habit-title-input" type="text" placeholder="Ex : Écouter un son chill, boire du thé..." required class="sm:col-span-6 px-4 py-3 rounded-xl bg-white/95 border-2 border-purple-200 text-purple-950 placeholder-purple-400 font-semibold focus:outline-none focus:border-fuchsia-500" />
+          <input id="habit-points-input" type="number" min="1" max="200" value="10" required class="sm:col-span-2 px-4 py-3 rounded-xl bg-white/95 border-2 border-purple-200 text-purple-950 font-bold focus:outline-none focus:border-fuchsia-500" title="Nombre de points" />
+          <select id="habit-type-input" class="sm:col-span-2 px-3 py-3 rounded-xl bg-white/95 border-2 border-purple-200 text-purple-950 font-bold focus:outline-none focus:border-fuchsia-500">
+            <option value="daily">Jour ☀️</option>
+            <option value="weekly">Semaine 🌟</option>
+          </select>
+          <button type="submit" class="sm:col-span-2 px-4 py-3 rounded-xl font-extrabold text-white bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 hover:brightness-105 active:scale-[0.98] transition shadow-lg shadow-fuchsia-400/40">
+            Ajouter
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ONGLET 2 : BOUTIQUE -->
+    <section id="tab-shop" class="tab-panel hidden fade-up space-y-7">
+      <div class="glass-card p-5">
+        <div class="mb-4">
+          <h2 class="text-lg sm:text-xl font-bold text-purple-950 flex items-center gap-2">
+            <span>Livres</span>
+            <span>📚</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-purple-800/80 font-semibold mt-0.5">
+            Chaque livre débloqué rejoint ta bibliothèque avec un petit mot caché d'Eugénie.
+          </p>
+        </div>
+        <div id="shop-books" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div class="glass-card p-5">
+        <div class="mb-4">
+          <h2 class="text-lg sm:text-xl font-bold text-purple-950 flex items-center gap-2">
+            <span>Musique &amp; moments musicaux</span>
+            <span>🎵</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-purple-800/80 font-semibold mt-0.5">
+            Débloque tes sons et vinyles préférés pour le coin musique de ta safe place.
+          </p>
+        </div>
+        <div id="shop-musics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div class="glass-card p-5">
+        <div class="mb-4">
+          <h2 class="text-lg sm:text-xl font-bold text-purple-950 flex items-center gap-2">
+            <span>Films</span>
+            <span>🎬</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-purple-800/80 font-semibold mt-0.5">
+            Débloque tes films préférés pour ta cinémathèque cosy.
+          </p>
+        </div>
+        <div id="shop-movies" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div class="glass-card p-5">
+        <div class="mb-4">
+          <h2 class="text-lg sm:text-xl font-bold text-purple-950 flex items-center gap-2">
+            <span>Personnages &amp; icônes</span>
+            <span>👑</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-purple-800/80 font-semibold mt-0.5">
+            Adopte tes crushs, personnages fictifs et icônes VIP pour ta collection.
+          </p>
+        </div>
+        <div id="shop-men" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div class="glass-card p-5">
+        <div class="mb-4">
+          <h2 class="text-lg sm:text-xl font-bold text-purple-950 flex items-center gap-2">
+            <span>Petits plaisirs &amp; sorties</span>
+            <span>🐒</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-purple-800/80 font-semibold mt-0.5">
+            Débloque des pauses, des sorties et des petits plaisirs qui te ressemblent.
+          </p>
+        </div>
+        <div id="shop-deco" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 3 : SAFE PLACE -->
+    <section id="tab-safeplace" class="tab-panel hidden fade-up space-y-6">
+      <div class="glass-card p-6 text-center relative overflow-hidden">
+        <div class="text-4xl mb-2 float-soft">📚🎬💗</div>
+        <h2 class="text-2xl font-bold text-purple-950">Bienvenue dans ton petit univers, Eugénie</h2>
+        <p class="text-sm text-purple-800/85 font-semibold max-w-xl mx-auto mt-1.5">
+          Un espace à ton image : des livres, du cinéma, des langues, du foot et plein de petites récompenses à débloquer. Prends le temps de construire ton univers !
+        </p>
+        <button id="open-note-btn" class="mt-5 px-6 py-3 rounded-2xl font-extrabold text-white bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 hover:brightness-105 active:scale-[0.98] transition shadow-lg shadow-fuchsia-400/40 border-2 border-white inline-flex items-center gap-2">
+          <span>💌</span>
+          <span>Petit mot pour toi</span>
+        </button>
+      </div>
+
+      <div class="glass-card p-5">
+        <h3 class="text-lg font-bold text-purple-950 mb-4 flex items-center gap-2">
+          <span>Mes souvenirs</span>
+          <span>📸</span>
+        </h3>
+        <div id="safe-photos" class="grid grid-cols-1 sm:grid-cols-3 gap-5"></div>
+      </div>
+
+      <div class="glass-card p-5">
+        <h3 class="text-lg font-bold text-purple-950 mb-3 flex items-center gap-2">
+          <span>Mon coin musique</span>
+          <span>🎵</span>
+        </h3>
+        <div id="safe-musics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div class="glass-card p-5">
+        <h3 class="text-lg font-bold text-purple-950 mb-3 flex items-center gap-2">
+          <span>Bibliothèque</span>
+          <span>📚</span>
+        </h3>
+        <div id="safe-books" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+      </div>
+
+      <div class="glass-card p-5">
+        <h3 class="text-lg font-bold text-purple-950 mb-3 flex items-center gap-2">
+          <span>Cinémathèque</span>
+          <span>🎬</span>
+        </h3>
+        <div id="safe-movies" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+      </div>
+
+      <div class="glass-card p-5">
+        <h3 class="text-lg font-bold text-purple-950 mb-3 flex items-center gap-2">
+          <span>Personnages & icônes</span>
+          <span>👑</span>
+        </h3>
+        <div id="safe-men" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+      </div>
+
+      <div class="glass-card p-5">
+        <h3 class="text-lg font-bold text-purple-950 mb-3 flex items-center gap-2">
+          <span>Mon petit cocon</span>
+          <span>🐒</span>
+        </h3>
+        <div id="safe-deco" class="flex flex-wrap gap-3"></div>
+      </div>
+    </section>
+
+    <footer class="mt-10 text-center text-xs font-bold text-white/90 drop-shadow space-y-2">
+      <p>Un petit espace rien qu’à moi, pour célébrer chaque progrès. ✨</p>
+      <button id="reset-all-btn" class="underline hover:text-yellow-200 transition text-[11px]">
+        Réinitialiser toutes les données (test)
+      </button>
+    </footer>
+  </div>
+
+  <!-- MODALE -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-purple-950/45 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="glass-card bg-white/95 w-full max-w-md p-6 relative fade-up">
+      <button id="modal-close-btn" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold flex items-center justify-center transition" aria-label="Fermer">
+        ✕
+      </button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="flex flex-col gap-2"></div>
+
+  <script>
+    const BOOKS = [
+      { id: "b1", name: "Le Seigneur des Anneaux", category: "livre", price: 150, emoji: "📖", cover: "lotr.jpg", pitch: "Une grande aventure pour tes soirées d'hiver. Et enfin un héros qui a la flemme comme nous mdr" },
+      { id: "b2", name: "Alice au pays des merveilles", category: "livre", price: 130, emoji: "📖", cover: "alice.jpg", pitch: "Un monde de fou qu'on va rejoindre toi et moi si on continue les études" },
+      { id: "b3", name: "Bridgerton", category: "livre", price: 70, emoji: "📖", cover: "bridgerton.jpg", pitch: "ANTHONY EPOUSE MOI." },
+      { id: "b4", name: "Cendrillon", category: "livre", price: 30, emoji: "📖", cover: "cendrillon.jpg", pitch: "Tu es une meilleure princesse que Cendrillon" },
+      { id: "b5", name: "Le Prince Cruel", category: "livre", price: 200, emoji: "📖", cover: "cruelprince.jpg", pitch: "J'ai pas d'inspi" },
+      { id: "b6", name: "Le Grand Maître de la Cultivation Démoniaque", category: "livre", price: 15, emoji: "📖", cover: "demon.jpg", pitch: "Je connais archi pas mdr mais bon tu l'avais bien aimé (tu as vu ta femme connait tes gouts)" },
+      { id: "b7", name: "Harry Potter", category: "livre", price: 5, emoji: "📖", cover: "harrypotter.jpg", pitch: "TU ES UN SORCIER HARRY, j'aime pas mais c'est un classique!" },
+      { id: "b8", name: "Hunger Games", category: "livre", price: 30, emoji: "📖", cover: "hungergames.jpg", pitch: "Tous mes crush sont dedans mdr" },
+      { id: "b9", name: "Ca", category: "livre", price: 20, emoji: "📖", cover: "it.jpg", pitch: "Ouuuh ça fait peur" },
+      { id: "b10", name: "La passe miroir", category: "livre", price: 70, emoji: "📖", cover: "lapassemiroir.jpg", pitch: "C'est trop bien tu devrais lire" },
+      { id: "b11", name: "Le petit prince", category: "livre", price: 5, emoji: "📖", cover: "lepetitprince.jpg", pitch: "Classique sympathique" },
+      { id: "b12", name: "Les noces des lucioles", category: "livre", price: 30, emoji: "📖", cover: "lndl.jpg", pitch: "Il parait que c'est une super romance, faut que je vois l'anime" },
+      { id: "b13", name: "Le prieuré de l'oranger", category: "livre", price: 300, emoji: "📖", cover: "lpdlo.jpg", pitch: "Tara nous tuera si on ne le lit pas" },
+      { id: "b14", name: "Orgueil et préjugé", category: "livre", price: 40, emoji: "📖", cover: "oep.jpg", pitch: "Ce livre a l'air d'un ennuiiiiii" },
+      { id: "b15", name: "Il était une fois un coeur brisé", category: "livre", price: 90, emoji: "📖", cover: "ouabh.jpg", pitch: "Je veux trop le lire mais ça me rappel quelqu'un que j'aime pas " },
+      { id: "b16", name: "Percy Jackson", category: "livre", price: 70, emoji: "📖", cover: "percyjackson.jpg", pitch: "Bon tu l'as pas dans ta bibliothèque mais tu l'as là !" },
+      { id: "b17", name: "Rouge Rubis", category: "livre", price: 20, emoji: "📖", cover: "rougerubis.jpg", pitch: "Mignon tout plein mais rempli de mauvaises manies" },
+      { id: "b18", name: "Shadow Hunter", category: "livre", price: 65, emoji: "📖", cover: "shadow.jpg", pitch: "connait pas mais je sais que tu aimes" },
+      { id: "b19", name: "L'été où je suis devenue jolie", category: "livre", price: 20, emoji: "📖", cover: "tsitp.jpg", pitch: "Toi tu es belle tous les jours" },
+      { id: "b20", name: "Le chant d'Achille", category: "livre", price: 30, emoji: "📖", cover: "tsoa.jpg", pitch: "C'était bien tu pourrais aimer" }
+
+      ,{ id: "b21", name: "Dune – tome 3 : Les Enfants de Dune", category: "livre", price: 180, emoji: "📖",cover: "dune3.jpg",  pitch: "On retourne sur Arrakis." }
+      ,{ id: "b22", name: "Dune – tome 4 : L'Empereur-Dieu de Dune", category: "livre", price: 190, emoji: "📖",cover: "dune4.jpg",  pitch: "La suite de la saga des Atréides." }
+      ,{ id: "b23", name: "Dune – tome 5 : Les Hérétiques de Dune", category: "livre", price: 200, emoji: "📖",cover: "dune5.jpg",  pitch: "Encore un détour dans l'univers de Frank Herbert." }
+      ,{ id: "b24", name: "Dune – tome 6 : La Maison des mères", category: "livre", price: 210, emoji: "📖",cover: "dune6.jpg",  pitch: "Le dernier tome du cycle original." }
+      ,{ id: "b25", name: "Les piliers de la terre", category: "livre", price: 160, emoji: "📖",cover: "pillars.jpg",  pitch: "Pour une lecture qui sort vraiment de l'ordinaire." }
+      ,{ id: "b26", name: "Six of Crows", category: "livre", price: 130, emoji: "📖",cover: "six.jpg",  pitch: "Une bande de personnages et un casse impossible." }
+      ,{ id: "b27", name: "Evol", category: "livre", price: 70, emoji: "📖",cover: "evol.jpg",  pitch: "Un classique de science-fiction." }
+      ,{ id: "b28", name: "Sa majesté des mouches", category: "livre", price: 90, emoji: "📖",cover: "tlotf.jpg",  pitch: "Plage, bande et massacre." }
+      ,{ id: "b29", name: "Les Hauts de Hurlevent", category: "livre", price: 90, emoji: "📖",cover: "hauts.jpg",  pitch: "Un grand classique de la littérature anglaise." }
+      ,{ id: "b30", name: "La Vie invisible d'Addie Larue", category: "livre", price: 120, emoji: "📖",cover: "addie.jpg",  pitch: "Une vie dont personne ne se souvient." }
+      ,{ id: "b31", name: "Absolut Batman", category: "livre", price: 100, emoji: "📖",cover: "batman.jpg",  pitch: "BATMAN LE GOAT" }
+      ,{ id: "b32", name: "Spy x Family – tome 1", category: "livre", price: 35, emoji: "📖",cover: "spy.jpg",  pitch: "La famille Forger entre en scène." }
+      ,{ id: "b33", name: "The Promised Neverland – tome 1", category: "livre", price: 35, emoji: "📖",cover: "tpn.jpg",  pitch: "Une lecture qui ne laisse pas souffler." }
+      ,{ id: "b34", name: "Astérix – Le Combat des chefs", category: "livre", price: 40, emoji: "📖",cover: "asterix.jpg",  pitch: "Un classique de nos irréductibles Gaulois." }
+      ,{ id: "b35", name: "Astérix – Astérix et Cléopâtre", category: "livre", price: 40, emoji: "📖",cover: "asterixc.jpg",  pitch: "Pour retrouver les jeux de mots de Goscinny." }
+      ,{ id: "b36", name: "Hunger Games – L'Embrasement", category: "livre", price: 45, emoji: "📖",cover: "hungergames2.jpg",  pitch: "Retour à Panem, avec Katniss et Peeta." }
+      ,{ id: "b37", name: "Hunger Games – La Révolte, partie 1", category: "livre", price: 45, emoji: "📖",cover: "hungergames3.jpg",  pitch: "La première moitié du dernier grand chapitre." }
+      ,{ id: "b38", name: "Hunger Games – La Révolte, partie 2", category: "livre", price: 45, emoji: "📖",cover: "hungergames4.jpg",  pitch: "La conclusion de la trilogie originale." }
+
+    ];
+
+    const MUSICS = [
+      { id: 'music-theodora', title: 'Fashion Designer', artist: 'Théodora', price: 70, cover: 'theodora.jpg', note: 'ON VA LA VOIR EN 2027' },
+      { id: 'music-adela', title: 'Nicole Kidman', artist: 'Adela', price: 90, cover: 'adela.jpg', note: 'Every single night I pray that my tits are sittin right' },
+      { id: 'music-barbie', title: 'Tu es comme moi je suis comme toi', artist: 'Théodora', price: 120, cover: 'barbie.jpg', note: 'On se ressemble toi et moi' },
+      { id: 'music-bestie', title: 'love options', artist: 'BESTie', price: 130, cover: 'bestie.jpg', note: "Oui j'ai stalké ton Rétro" },
+      { id: 'music-booba', title: 'Kalash', artist: 'Booba', price: 150, cover: 'booba.jpg', note: 'Elle pense que je suis en train de la doigter je lui mets mon gros doigt de pied' },
+      { id: 'music-cortis', title: 'MONEYMONEYMONEY', artist: 'Cortis', price: 180, cover: 'cortis.jpg', note: "Faut trop qu'on aille à leur concert ahhhh" },
+      { id: 'music-ladygaga', title: 'Love Game', artist: 'Lady Gaga', price: 40, cover: 'ladygaga.jpg', note: "Pas d'inspi ici sorry" },
+      { id: 'music-lesserafim', title: 'Spaghetti', artist: 'Lesserafim', price: 70, cover: 'lesserafim.jpg', note: 'Ça me fait trop penser à Astérix purée' },
+      { id: 'music-rihanna', title: 'Diamond', artist: 'Rihanna', price: 40, cover: 'rihanna.jpg', note: 'YOU ARE BEAUTIFUL LIKE A DIAMOND IN THE SKY' },
+      { id: 'music-spiderman', title: 'Sunflower', artist: 'Swae Lee', price: 300, cover: 'spiderman.jpg', note: "Je veux trop voir le 3 mais je veux pas que ça se finisse" },
+      { id: 'music-taupe', title: 'Tu es si mignon', artist: 'René la Taupe', price: 10, cover: 'taupe.jpg', note: 'Banger absolu' }
+
+      ,{ id: 'music-12', title: 'Teeth', artist: '5 secondes of sumemr', price: 55,cover: '5sos.jpg', note: 'Europapark !!!' }
+      ,{ id: 'music-13', title: 'The abyss', artist: 'The Weeknd', price: 65, cover: 'ta.jpg',note: 'AHHHH jaime cette chanson' }
+      ,{ id: 'music-14', title: 'Little dark age', artist: 'MGMT', price: 65,cover: 'dark.jpg', note: 'Un banger à écouter.' }
+      ,{ id: 'music-15', title: 'Acai', artist: 'Cortis', price: 70,cover: 'acai.jpg', note: 'Ma chanson pref.' }
+      ,{ id: 'music-16', title: 'Five minutes', artist: 'Her', price: 70,cover: 'five.jpg', note: 'AHHHH' }
+      ,{ id: 'music-17', title: 'What You Want', artist: 'CORTIS', price: 60,cover: 'cortis2.jpg', note: 'Un titre du premier EP COLOR OUTSIDE THE LINES.' }
+      ,{ id: 'music-18', title: 'FaSHioN', artist: 'CORTIS', price: 60,cover: 'coer.jpg', note: 'Un autre titre de CORTIS.' }
+      ,{ id: 'music-19', title: 'Instant Crush', artist: 'Daft Punk', price: 60,cover: 'daft.jpg', note: 'Mes robots!!!' }
+      ,{ id: 'music-20', title: 'REDRED', artist: 'CORTIS', price: 60,cover: 'red.jpg', note: 'Un morceau de leur premier EP.' }
+      ,{ id: 'music-21', title: 'GO!', artist: 'CORTIS', price: 60,cover: 'go.jpg', note: 'Le morceau GO! de CORTIS.' }
+
+    ];
+
+    const MOVIES = [
+      { id: 'movie-2', title: '20th century girl', price: 200, cover: '20th.jpg', note: 'Je me remets toujours pas de la fin🍿' },
+      { id: 'movie-1', title: 'Coraline', price: 50, cover: 'coraline.jpg', note: 'Meilleur film d annimation🍿' },
+      { id: 'movie-3', title: 'Gone Girl', price: 40, cover: 'gonegirl.jpg', note: 'Je sais qu il faut que je le vois' },
+      { id: 'movie-4', title: 'L age de glace', price: 70, cover: 'iceage.jpg', note: 'Pour être honnete j avais pas de crush sur Diego comme tout le monde mais sur Sid' },
+      { id: 'movie-5', title: 'Love me love me', price: 10, cover: 'loveme.jpg', note: 'Cest pas si nul hâte du 2🍿' },
+      { id: 'movie-6', title: 'Les noces funèbres', price: 90, cover: 'noces.jpg', note: 'You married to me she is the other woman' },
+      { id: 'movie-7', title: 'Terrifier', price: 40, cover: 'terrifier.jpg', note: 'Art notre GOAT' },
+      { id: 'movie-8', title: 'Wicker', price: 140, cover: 'wicker.jpg', note: 'Une de mes meilleures séances ciné <3' }
+      ,{ id: 'movie-9', title: 'Shrek', price: 80,cover: 'shrek.jpg', emoji: '🎬', note: 'Une parenthèse dans un monde merveilleux.' }
+      ,{ id: 'movie-10', title: 'Kuzco', price: 90, emoji: '🎬',cover: 'kuzco.jpg', note: 'Une grande aventure à découvrir ou revoir.' }
+      ,{ id: 'movie-11', title: 'Whiplash', price: 80, emoji: '🎬',cover: 'whiplash.jpg', note: 'Pour une soirée musicale.' }
+      ,{ id: 'movie-12', title: 'Bienvenue chez les Robinson', price: 100, emoji: '🎬',cover: 'bclr.jpg', note: 'De l’espace, du temps et beaucoup d’émotions.' }
+      ,{ id: 'movie-13', title: 'Dune : Deuxième partie', price: 100, emoji: '🎬',cover: 'dune2.jpg', note: 'Retour sur Arrakis.' }
+      ,{ id: 'movie-14', title: 'Le Grinch', price: 180, emoji: '🎬',cover: 'grinch.jpg', note: 'Un marathon complet à Chouville.' }
+
+      ,{ id: 'movie-15', title: 'Parasite', price: 90, emoji: '🎬',cover: 'parasite.jpg', note: 'Le film de Bong Joon-ho.' }
+      ,{ id: 'movie-16', title: 'Babe, le cochon devenu berger', price: 80, emoji: '🎬',cover: 'babe.jpg', note: 'Le film de Chris Noonan.' }
+      ,{ id: 'movie-17', title: 'Dune (2021)', price: 100, emoji: '🎬',cover: 'dune.jpg', note: 'Le début du voyage sur Arrakis.' }
+      ,{ id: 'movie-18', title: 'Spider-Man: Across the Spider-Verse', price: 100, emoji: '🎬',cover: 'spider.jpg', note: 'Miles Morales et le multivers.' }
+      ,{ id: 'movie-19', title: 'Le Lorax', price: 90, emoji: '🎬',cover: 'lorax.jpg', note: 'Cest mal mais tant pis.' }
+    ];
+
+    const MEN = [
+      { id: 'man-1', title: 'Anthony Bridgerton', price: 120, cover: 'anthony.jpg', note: 'Purée de pomme de terre je l aime' },
+      { id: 'man-2', title: 'Buzz', price: 80, cover: 'buzz.jpg', note: 'Mamamia' },
+      { id: 'man-3', title: 'Finnick', price: 150, cover: 'finick.jpg', note: 'Pourquoi il a fallu qu il meurt?' },
+      { id: 'man-4', title: 'Jude Bellingham', price: 180, cover: 'jude.jpg', note: 'Jai pas mis la pub Calvin Klein sorry' },
+      { id: 'man-5', title: 'Maza', price: 280, cover: 'maza.jpg', note: 'Ton mari en fait' }
+
+      ,{ id: 'icon-6', title: 'Peeta Mellark', price: 120, emoji: '💛',cover: 'peeta.jpg', note: 'Le garçon au pain. Rien à ajouter.' }
+      ,{ id: 'icon-7', title: 'Vassili Schneider', price: 160, emoji: '🌊',cover: 'vassili.jpg', note: 'On n’a toujours pas digéré.' }
+      ,{ id: 'icon-8', title: 'Aaron Taylor Johnson', price: 180, emoji: '🪐',cover: 'aaron.jpg', note: 'Lisan al-Gaib.' }
+      ,{ id: 'icon-9', title: 'Pedro Pascal', price: 130, emoji: '🏹',cover: 'Pedro.jpg', note: 'L’elfe incontournable.' }
+      ,{ id: 'icon-10', title: 'Oscar Piastri', price: 140, emoji: '👑',cover: 'oscar.jpg', note: 'Un roi, tout simplement.' }
+      ,{ id: 'icon-11', title: 'James', price: 140, emoji: '🏹',cover: 'james.jpg', note: 'La fille du feu.' }
+      ,{ id: 'icon-12', title: 'Jacob Elordi', price: 100, emoji: '🥜',cover: 'jacob.jpg', note: 'Waku waku !' }
+      ,{ id: 'icon-13', title: 'Tom Holland', price: 130, emoji: '🕵️',cover: 'tom.jpg', note: 'Twilight, agent secret.' }
+      ,{ id: 'icon-14', title: 'Kylian Mbappé', price: 180, emoji: '⚽',cover: 'Kylian.jpg', note: 'Une légende du football français.' }
+      ,{ id: 'icon-15', title: 'Kenan Yildiz', price: 160, emoji: '⚽',cover: 'kenan.jpg', note: 'Paris, c’est magique.' }
+      ,{ id: 'icon-16', title: 'Henry Cavill', price: 150, emoji: '🎬',cover: 'henry.jpg', note: 'Un acteur à ajouter à la collection.' }
+      ,{ id: 'icon-17', title: 'Timothée Chalamet', price: 150, emoji: '🎬',cover: 'timothee.jpg', note: 'Paul Atréides en personne.' }
+
+    ];
+
+    const PHOTOS = [
+      { id: 'photo-1', src: 'nous.jpg', caption: 'Un souvenir à ajouter ✨' },
+      { id: 'photo-2', src: 'tous.jpg', caption: 'Un autre joli moment 💗' },
+      { id: 'photo-3', src: 'europapark.jpg', caption: 'Un petit bout de ma vie' }
+    ];
+
+    const LOVE_NOTES = [
+      "Tu n'as pas besoin de tout réussir aujourd'hui. Un petit pas, c'est déjà un pas. 💗",
+      "Rappelle-toi pourquoi tu as commencé. Tu construis quelque chose, même quand tu as l'impression de stagner.",
+      "Pause obligatoire : bois un verre d'eau, respire et arrête de te comparer aux autres. ✨",
+      "Tu as le droit d'être fière de toi, même pour les petites choses.",
+      "Une page lue, quelques mots appris, une tâche terminée : ça compte aussi. 📚",
+      "Ton avenir ne se joue pas sur une seule journée. Sois un peu plus douce avec toi-même."
+    ];
+
+    const DECO = [
+      { id: 'deco-monkey-star', title: 'Singe star', emoji: '🐒⭐', price: 15, desc: 'Un petit singe trop mignon qui brille autant que toi.' },
+      { id: 'deco-monkey-dj', title: 'Singe DJ', emoji: '🐒🎧', price: 25, desc: 'Il s’occupe des platines pendant que tu te détends.' },
+      { id: 'deco-monkey-cosmic', title: 'Singe cosmique', emoji: '🐒🌈', price: 35, desc: 'Le gardien officiel des bonnes vibes et des étoiles.' },
+      { id: 'deco-monkey-plush', title: 'Peluche singe', emoji: '🧸🐒', price: 20, desc: 'Tout doux pour les soirées cosy sous la couette.' },
+      { id: 'deco-garland', title: "Guirlande d'étoiles", emoji: '⭐🌟✨', price: 15, desc: 'Des étoiles colorées pour illuminer ton cocon.' },
+      { id: 'deco-cushion', title: 'Coussin lavande', emoji: '💜🛋️', price: 20, desc: 'Pour un confort maximum dans ta safe place.' }
+      ,{ id: 'deco-01', title: 'Un joli carnet', emoji: '📓', price: 35, desc: 'Pour noter les idées, les envies et les petites victoires.' }
+      ,{ id: 'deco-02', title: 'Un stylo qui donne envie d’écrire', emoji: '🖊️', price: 25, desc: 'Le matériel parfait pour une session productive.' }
+      ,{ id: 'deco-03', title: 'Un marque-page', emoji: '🔖', price: 20, desc: 'Pour retrouver sa page avec élégance.' }
+      ,{ id: 'deco-04', title: 'Un bouquet de fleurs', emoji: '💐', price: 80, desc: 'Juste parce que ça fait plaisir.' }
+      ,{ id: 'deco-05', title: 'Un goûter en terrasse', emoji: '🥐', price: 65, desc: 'Une pause gourmande loin des obligations.' }
+      ,{ id: 'deco-06', title: 'Une virée en librairie', emoji: '📚', price: 90, desc: 'Le droit de flâner entre les rayons.' }
+      ,{ id: 'deco-07', title: 'Une nouvelle bougie', emoji: '🕯️', price: 55, desc: 'Pour rendre le bureau encore plus cosy.' }
+      ,{ id: 'deco-08', title: 'Une soirée sans culpabilité', emoji: '🛋️', price: 100, desc: 'Repos complet, sans penser à la liste des choses à faire.' }
+      ,{ id: 'deco-09', title: 'Une sortie à Paris', emoji: '🗼', price: 180, desc: 'Une journée pour découvrir ou redécouvrir la capitale.' }
+      ,{ id: 'deco-10', title: 'Un match du PSG', emoji: '⚽', price: 250, desc: 'Une soirée foot et passion.' }
+      ,{ id: 'deco-11', title: 'Une demi-journée rien que pour moi', emoji: '🌷', price: 120, desc: 'Du temps libre à utiliser comme tu veux.' }
+      ,{ id: 'deco-12', title: 'Une petite surprise', emoji: '🎀', price: 75, desc: 'Un plaisir choisi sur le moment.' }
+
+    ];
+
+    const LEVELS = [
+      { name: 'petit démarrage', min: 0, max: 100 },
+      { name: 'étudiante organisée', min: 100, max: 250 },
+      { name: 'lectrice en série', min: 250, max: 450 },
+      { name: 'reine de la productivité douce', min: 450, max: 700 },
+      { name: 'héroïne de son propre récit', min: 700, max: 1000 },
+      { name: 'légende absolue', min: 1000, max: 1400 }
+    ];
+
+    const DEFAULT_HABITS = {
+      daily: [
+        { id: 'd-1', title: 'Lire quelques pages (même 5) 📖', points: 10, done: false },
+        { id: 'd-2', title: 'Faire un petit pas sur mon travail universitaire 🎓', points: 15, done: false },
+        { id: 'd-3', title: 'Pratiquer une langue quelques minutes 🇰🇷', points: 10, done: false },
+        { id: 'd-4', title: 'Boire suffisamment d’eau 💧', points: 5, done: false },
+        { id: 'd-5', title: 'Prendre un vrai moment pour moi 🌷', points: 10, done: false },
+        { id: 'd-6', title: 'Préparer mes affaires pour demain 🎒', points: 5, done: false }
+      ],
+      weekly: [
+        { id: 'w-1', title: 'Avancer sur mon mémoire Astérix 📝', points: 35, done: false },
+        { id: 'w-2', title: 'Lire au moins un peu chaque jour cette semaine 📚', points: 30, done: false },
+        { id: 'w-3', title: 'Faire une séance de coréen 🇰🇷', points: 20, done: false },
+        { id: 'w-4', title: 'Faire une séance d’allemand ou d’anglais 🇩🇪', points: 20, done: false },
+        { id: 'w-5', title: 'Regarder un film ou aller au cinéma 🎬', points: 20, done: false },
+        { id: 'w-6', title: 'Faire le point sur ma semaine et préparer la suivante ✨', points: 20, done: false },
+        { id: 'w-7', title: 'M’accorder un vrai moment sans travail 🧸', points: 25, done: false }
+      ]
+    };
+
+    const STORAGE_KEY = 'eugenie_petit_univers_v3';
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function getItemTitle(item) {
+      return item?.title || item?.name || 'Sans titre';
+    }
+
+    function getItemNote(item) {
+      return item?.note || item?.pitch || item?.desc || '';
+    }
+
+    function buildStarBackground() {
+      const container = document.getElementById('stars-bg');
+      const colors = ['#fde047', '#fef08a', '#ffffff', '#fbcfe8', '#e9d5ff', '#f9a8d4'];
+      const path5 = 'M50 5 L63 35 L95 38 L70 59 L78 91 L50 73 L22 91 L30 59 L5 38 L37 35 Z';
+      const path4 = 'M50 4 C54 32 68 46 96 50 C68 54 54 68 50 96 C46 68 32 54 4 50 C32 46 46 32 50 4 Z';
+      const starCount = window.innerWidth < 640 ? 22 : 38;
+      let html = '';
+
+      for (let i = 0; i < starCount; i++) {
+        const isFive = Math.random() > 0.38;
+        const size = Math.floor(Math.random() * 28) + (isFive ? 18 : 16);
+        const left = (Math.random() * 96 + 1).toFixed(1);
+        const top = (Math.random() * 96 + 1).toFixed(1);
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const rot = Math.floor(Math.random() * 60) - 30;
+        const dur = (Math.random() * 3.5 + 3.5).toFixed(2);
+        const delay = (Math.random() * 4).toFixed(2);
+        const opMin = (Math.random() * 0.25 + 0.55).toFixed(2);
+
+        html += `
+          <svg class="bg-star" viewBox="0 0 100 100" width="${size}" height="${size}" style="left:${left}%; top:${top}%; --rot:${rot}deg; --dur:${dur}s; --delay:${delay}s; --op-min:${opMin};">
+            <path d="${isFive ? path5 : path4}" fill="${color}" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
+          </svg>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            points: typeof parsed.points === 'number' ? parsed.points : 0,
+            earnedTotal: typeof parsed.earnedTotal === 'number' ? parsed.earnedTotal : 0,
+            unlocked: Array.isArray(parsed.unlocked) ? parsed.unlocked : [],
+            habits: parsed.habits && parsed.habits.daily && parsed.habits.weekly
+              ? parsed.habits
+              : structuredClone(DEFAULT_HABITS)
+          };
+        }
+      } catch (e) {
+        console.warn('localStorage indisponible :', e);
+      }
+      return {
+        points: 0,
+        earnedTotal: 0,
+        unlocked: [],
+        habits: structuredClone(DEFAULT_HABITS)
+      };
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Sauvegarde impossible :', e);
+      }
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-item px-4 py-3 rounded-2xl text-sm font-bold text-white text-center';
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2600);
+    }
+
+    function burstStars(originX, originY) {
+      const icons = ['⭐', '🌟', '💜', '✨'];
+      for (let i = 0; i < 10; i++) {
+        const span = document.createElement('span');
+        span.className = 'sparkle-burst';
+        span.textContent = icons[i % icons.length];
+        span.style.left = `${originX}px`;
+        span.style.top = `${originY}px`;
+        const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
+        const dist = 42 + Math.random() * 52;
+        span.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        span.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(span);
+        setTimeout(() => span.remove(), 950);
+      }
+    }
+
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalContent = document.getElementById('modal-content');
+
+    function openModal(html) {
+      modalContent.innerHTML = html;
+      modalOverlay.classList.remove('hidden');
+      modalOverlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      modalOverlay.classList.add('hidden');
+      modalOverlay.classList.remove('flex');
+    }
+
+    document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    function openRandomLoveNote() {
+      const note = LOVE_NOTES[Math.floor(Math.random() * LOVE_NOTES.length)];
+      openModal(`
+        <div class="text-center">
+          <div class="text-4xl mb-3">💌</div>
+          <h3 class="text-xl font-bold text-purple-950 mb-2">Petit mot pour toi</h3>
+          <p class="text-sm text-purple-900 font-semibold leading-relaxed bg-purple-50 border border-purple-200 rounded-2xl p-4">
+            ${escapeHtml(note)}
+          </p>
+          <button onclick="openRandomLoveNote()" class="mt-4 px-5 py-2.5 rounded-xl font-extrabold text-white bg-gradient-to-r from-violet-600 to-pink-500 hover:brightness-105 transition">
+            Tirer un autre mot ✨
+          </button>
+        </div>
+      `);
+    }
+
+    function renderHeader() {
+      document.getElementById('points-display').textContent = `${state.points} pts`;
+      const currentLevel = LEVELS.find((lvl) => state.earnedTotal < lvl.max) || LEVELS[LEVELS.length - 1];
+      const span = Math.max(1, currentLevel.max - currentLevel.min);
+      const pct = Math.max(0, Math.min(100, Math.round(((state.earnedTotal - currentLevel.min) / span) * 100)));
+      document.getElementById('level-name').textContent = currentLevel.name;
+      document.getElementById('level-progress-text').textContent = `${pct}%`;
+      document.getElementById('level-progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderHabits() {
+      const renderList = (list, type) => {
+        const container = document.getElementById(`${type}-habits-list`);
+        if (!list.length) {
+          container.innerHTML = `<p class="text-sm text-purple-700 font-semibold">Aucune habitude pour l'instant.</p>`;
+          return;
+        }
+        container.innerHTML = list.map((h) => `
+          <div class="glass-subcard p-3.5 flex items-center justify-between gap-3">
+            <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+              <input
+                type="checkbox"
+                ${h.done ? 'checked' : ''}
+                onchange="toggleHabit('${type}', '${h.id}', event)"
+                class="w-5 h-5 accent-fuchsia-600 rounded cursor-pointer shrink-0"
+              />
+              <span class="font-bold text-sm text-purple-950 truncate ${h.done ? 'line-through opacity-55' : ''}">
+                ${escapeHtml(h.title)}
+              </span>
+            </label>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                +${Number(h.points) || 0} pts
+              </span>
+              <button
+                onclick="deleteHabit('${type}', '${h.id}')"
+                class="text-purple-400 hover:text-rose-600 font-bold text-sm px-1.5 transition"
+                title="Supprimer"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        `).join('');
+      };
+
+      renderList(state.habits.daily, 'daily');
+      renderList(state.habits.weekly, 'weekly');
+    }
+
+    window.toggleHabit = function(type, id, event) {
+      const habit = state.habits[type].find((h) => h.id === id);
+      if (!habit) return;
+      habit.done = !habit.done;
+      const pts = Number(habit.points) || 0;
+      if (habit.done) {
+        state.points += pts;
+        state.earnedTotal += pts;
+        burstStars(event?.clientX || window.innerWidth / 2, event?.clientY || 200);
+        showToast(`+${pts} pts ! Bien joué Eugénie ⭐`);
+      } else {
+        state.points = Math.max(0, state.points - pts);
+        state.earnedTotal = Math.max(0, state.earnedTotal - pts);
+        showToast('Habitude décochée');
+      }
+      saveState();
+      renderHeader();
+      renderHabits();
+    };
+
+    window.deleteHabit = function(type, id) {
+      state.habits[type] = state.habits[type].filter((h) => h.id !== id);
+      saveState();
+      renderHabits();
+      showToast('Habitude supprimée');
+    };
+
+    function renderMediaGrid(containerId, items, options) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = items.map((item) => {
+        const owned = state.unlocked.includes(item.id);
+        const canAfford = state.points >= item.price;
+        const title = getItemTitle(item);
+        return `
+          <div class="glass-subcard p-3.5 flex flex-col justify-between gap-3">
+            <div class="flex gap-3">
+              <div class="${options.thumbClass} rounded-xl overflow-hidden bg-purple-100 border border-purple-200 shrink-0 flex items-center justify-center text-2xl">
+                <img src="${escapeHtml(item.cover || '')}" alt="${escapeHtml(title)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <span class="hidden w-full h-full items-center justify-center">${escapeHtml(item.emoji || options.fallbackEmoji)}</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="font-bold text-sm text-purple-950 leading-snug">${escapeHtml(title)}</h3>
+                ${item.artist ? `<p class="text-xs font-bold text-fuchsia-700">${escapeHtml(item.artist)}</p>` : ''}
+                ${item.tag ? `<span class="inline-block mt-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">${escapeHtml(item.tag)}</span>` : ''}
+                ${options.showPitch ? `<p class="text-xs text-purple-700/80 font-semibold mt-1 line-clamp-2">${escapeHtml(getItemNote(item))}</p>` : ''}
+              </div>
+            </div>
+            <button
+              onclick="buyItem('${item.id}', ${item.price}, '${escapeHtml(title)}', event)"
+              ${owned ? 'disabled' : ''}
+              class="w-full py-2 rounded-xl text-xs font-extrabold transition ${
+                owned ? 'bg-emerald-100 text-emerald-800 border border-emerald-200 cursor-default'
+                  : canAfford ? 'text-white bg-gradient-to-r from-violet-600 to-fuchsia-500 hover:brightness-105 shadow'
+                  : 'bg-purple-100 text-purple-400 cursor-not-allowed'
+              }"
+            >
+              ${owned ? 'Débloqué ✓' : `Débloquer · ${item.price} pts`}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderShop() {
+      renderMediaGrid('shop-books', BOOKS, { thumbClass: 'w-16 h-24', fallbackEmoji: '📖', showPitch: true });
+      renderMediaGrid('shop-musics', MUSICS, { thumbClass: 'w-16 h-16', fallbackEmoji: '🎵', showPitch: false });
+      renderMediaGrid('shop-movies', MOVIES, { thumbClass: 'w-16 h-24', fallbackEmoji: '🎬', showPitch: false });
+      renderMediaGrid('shop-men', MEN, { thumbClass: 'w-16 h-24', fallbackEmoji: '👑', showPitch: false });
+
+      const decoEl = document.getElementById('shop-deco');
+      decoEl.innerHTML = DECO.map((item) => {
+        const owned = state.unlocked.includes(item.id);
+        const canAfford = state.points >= item.price;
+        return `
+          <div class="glass-subcard p-3.5 flex flex-col justify-between gap-3">
+            <div>
+              <div class="text-2xl mb-1">${escapeHtml(item.emoji)}</div>
+              <h3 class="font-bold text-sm text-purple-950">${escapeHtml(item.title)}</h3>
+              <p class="text-xs text-purple-700/80 font-semibold mt-0.5">${escapeHtml(item.desc)}</p>
+            </div>
+            <button
+              onclick="buyItem('${item.id}', ${item.price}, '${escapeHtml(item.title)}', event)"
+              ${owned ? 'disabled' : ''}
+              class="w-full py-2 rounded-xl text-xs font-extrabold transition ${
+                owned ? 'bg-emerald-100 text-emerald-800 border border-emerald-200 cursor-default'
+                  : canAfford ? 'text-white bg-gradient-to-r from-purple-600 to-pink-500 hover:brightness-105 shadow'
+                  : 'bg-purple-100 text-purple-400 cursor-not-allowed'
+              }"
+            >
+              ${owned ? 'Dans ta safe place ✓' : `Adopter · ${item.price} pts`}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.buyItem = function(id, price, label, event) {
+      if (state.unlocked.includes(id)) return;
+      if (state.points < price) {
+        showToast('Pas encore assez de points, continue tes habitudes ⭐');
+        return;
+      }
+      state.points -= price;
+      state.unlocked.push(id);
+      saveState();
+      renderHeader();
+      renderShop();
+      renderSafePlace();
+      burstStars(event?.clientX || window.innerWidth / 2, event?.clientY || 300);
+      showToast(`"${label}" débloqué dans ta safe place ! 💜`);
+    };
+
+    function renderSafePosterGrid(containerId, items, fallbackEmoji, emptyMessage) {
+      const el = document.getElementById(containerId);
+      const owned = items.filter((item) => state.unlocked.includes(item.id));
+      el.innerHTML = owned.length
+        ? owned.map((item) => {
+            const title = getItemTitle(item);
+            return `
+              <button onclick="openItemNote('${item.id}')" class="glass-subcard p-3 text-center hover:scale-[1.03] transition flex flex-col items-center">
+                <div class="w-full aspect-[2/3] rounded-xl overflow-hidden bg-purple-100 mb-2 flex items-center justify-center text-3xl">
+                  <img src="${escapeHtml(item.cover || '')}" alt="${escapeHtml(title)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <span class="hidden w-full h-full items-center justify-center">${escapeHtml(item.emoji || fallbackEmoji)}</span>
+                </div>
+                <div class="text-xs font-extrabold text-purple-950 line-clamp-2">${escapeHtml(title)}</div>
+              </button>
+            `;
+          }).join('')
+        : `<p class="text-sm text-purple-700 font-semibold col-span-full">${escapeHtml(emptyMessage)}</p>`;
+    }
+
+    function renderSafePlace() {
+      const photosEl = document.getElementById('safe-photos');
+      photosEl.innerHTML = PHOTOS.map((p) => `
+        <div class="polaroid-frame p-3 rounded-2xl">
+          <div class="aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-purple-100 to-pink-100 border-2 border-dashed border-purple-300 flex flex-col items-center justify-center text-center p-3">
+            <img src="${escapeHtml(p.src || '')}" alt="${escapeHtml(p.caption || 'Photo')}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="hidden flex-col items-center justify-center text-purple-600">
+              <span class="text-3xl mb-1">📸🐒</span>
+              <span class="text-xs font-extrabold">${escapeHtml(p.src || 'photo')}</span>
+            </div>
+          </div>
+          <p class="text-center text-xs font-extrabold text-purple-900 mt-2.5">${escapeHtml(p.caption || '')}</p>
+        </div>
+      `).join('');
+
+      const ownedMusics = MUSICS.filter((m) => state.unlocked.includes(m.id));
+      const musicsEl = document.getElementById('safe-musics');
+      musicsEl.innerHTML = ownedMusics.length
+        ? ownedMusics.map((m) => {
+            const title = getItemTitle(m);
+            return `
+              <button onclick="openItemNote('${m.id}')" class="glass-subcard p-3.5 flex items-center gap-3 text-left hover:scale-[1.02] transition">
+                <div class="w-14 h-14 rounded-xl overflow-hidden bg-fuchsia-100 shrink-0 flex items-center justify-center text-xl">
+                  <img src="${escapeHtml(m.cover || '')}" alt="${escapeHtml(title)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <span class="hidden w-full h-full items-center justify-center">🎵</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-purple-950 truncate">${escapeHtml(title)}</div>
+                  <div class="text-xs font-bold text-fuchsia-700 truncate">${escapeHtml(m.artist || '')}</div>
+                  <div class="text-[11px] text-purple-600 font-semibold mt-0.5">Cliquer pour lire le mot 💌</div>
+                </div>
+              </button>
+            `;
+          }).join('')
+        : `<p class="text-sm text-purple-700 font-semibold col-span-full">Débloque des musiques dans la boutique pour remplir ton coin platine.</p>`;
+
+      renderSafePosterGrid('safe-books', BOOKS, '📖', 'Ta bibliothèque attend ses premiers livres.');
+      renderSafePosterGrid('safe-movies', MOVIES, '🎬', 'Débloque des films dans la boutique.');
+      renderSafePosterGrid('safe-men', MEN, '👑', 'Débloque des personnages et icônes pour ta collection.');
+
+      const ownedDeco = DECO.filter((d) => state.unlocked.includes(d.id));
+      const decoEl = document.getElementById('safe-deco');
+      decoEl.innerHTML = ownedDeco.length
+        ? ownedDeco.map((d) => `
+            <div class="glass-subcard px-4 py-2.5 flex items-center gap-2.5">
+              <span class="text-2xl">${escapeHtml(d.emoji)}</span>
+              <span class="text-sm font-extrabold text-purple-950">${escapeHtml(d.title)}</span>
+            </div>
+          `).join('')
+        : `<p class="text-sm text-purple-700 font-semibold">Débloque quelques objets pour personnaliser ton cocon.</p>`;
+    }
+
+    window.openItemNote = function(id) {
+      const item = [...BOOKS, ...MUSICS, ...MOVIES, ...MEN].find((x) => x.id === id);
+      if (!item) return;
+      const title = getItemTitle(item);
+      const note = getItemNote(item);
+      openModal(`
+        <div class="text-center">
+          <div class="text-3xl mb-2">💌</div>
+          <h3 class="text-xl font-bold text-purple-950">${escapeHtml(title)}</h3>
+          ${item.artist ? `<p class="text-sm font-bold text-fuchsia-700 mb-3">${escapeHtml(item.artist)}</p>` : ''}
+          <p class="text-sm text-purple-900 font-semibold leading-relaxed bg-purple-50 border border-purple-200 rounded-2xl p-4 mt-2">
+            ${escapeHtml(note || "Un petit rappel : chaque petit pas compte. 💗")}
+          </p>
+        </div>
+      `);
+    };
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${target}`);
+        });
+      });
+    });
+
+    document.getElementById('add-habit-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById('habit-title-input');
+      const pointsInput = document.getElementById('habit-points-input');
+      const typeInput = document.getElementById('habit-type-input');
+      const title = titleInput.value.trim();
+      const points = Math.max(1, parseInt(pointsInput.value, 10) || 10);
+      const type = typeInput.value === 'weekly' ? 'weekly' : 'daily';
+      if (!title) return;
+
+      state.habits[type].push({ id: `${type[0]}-${Date.now()}`, title, points, done: false });
+      saveState();
+      renderHabits();
+      titleInput.value = '';
+      pointsInput.value = '10';
+      showToast('Nouvelle habitude ajoutée ✨');
+    });
+
+    document.getElementById('reset-daily-btn').addEventListener('click', () => {
+      state.habits.daily.forEach((h) => { if (h.done) { const pts = Number(h.points) || 0; state.points = Math.max(0, state.points - pts); state.earnedTotal = Math.max(0, state.earnedTotal - pts); } h.done = false; });
+      saveState();
+      renderHabits();
+      showToast('Habitudes du jour réinitialisées ☀️');
+    });
+
+    document.getElementById('reset-weekly-btn').addEventListener('click', () => {
+      state.habits.weekly.forEach((h) => { if (h.done) { const pts = Number(h.points) || 0; state.points = Math.max(0, state.points - pts); state.earnedTotal = Math.max(0, state.earnedTotal - pts); } h.done = false; });
+      saveState();
+      renderHabits();
+      showToast('Nouvelle semaine lancée 🌟');
+    });
+
+    document.getElementById('open-note-btn').addEventListener('click', openRandomLoveNote);
+    document.getElementById('open-note-header-btn').addEventListener('click', openRandomLoveNote);
+
+    document.getElementById('reset-all-btn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      renderHeader();
+      renderHabits();
+      renderShop();
+      renderSafePlace();
+      showToast('Données réinitialisées');
+    });
+
+    buildStarBackground();
+    renderHeader();
+    renderHabits();
+    renderShop();
+    renderSafePlace();
+  </script>
+</body>
+</html>
